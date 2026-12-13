@@ -180,6 +180,13 @@ import io.micrometer.core.instrument.MeterRegistry;
 public class CompactionCoordinator
     implements CompactionCoordinatorService.Iface, Runnable, MetricsProducer {
 
+  static void createTabletDirIfAccepted(Ample.ConditionalResult.Status status,
+      Consumer<Path> directoryCreator, Path path) {
+    if (status == Ample.ConditionalResult.Status.ACCEPTED) {
+      directoryCreator.accept(path);
+    }
+  }
+
   static class FailureCounts {
     long failures;
     long successes;
@@ -517,7 +524,8 @@ public class CompactionCoordinator
           var result = tabletsMutator.process().get(extent);
 
           if (result.getStatus() == Ample.ConditionalResult.Status.ACCEPTED) {
-            checkTabletDir(extent, ecm.getOutputFile().getPath().getParent());
+            createTabletDirIfAccepted(result.getStatus(),
+                path -> checkTabletDir(extent, path), ecm.getOutputFile().getPath().getParent());
             return ecm;
           } else {
             return null;
