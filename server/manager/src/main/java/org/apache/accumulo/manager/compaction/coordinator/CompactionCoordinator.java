@@ -455,7 +455,10 @@ public class CompactionCoordinator
     boolean propDels = !job.isCompactingAll();
     FateId fateId = job.getSelectedFateId();
 
-    Consumer<String> directoryCreator = dir -> checkTabletDir(job.getExtent(), new Path(dir));
+    // Directory creation is deferred until the conditional reservation is accepted. Creating it
+    // while constructing metadata leaves orphan tablet directories when the reservation loses its
+    // conditional race.
+    Consumer<String> directoryCreator = dir -> {};
     ReferencedTabletFile newFile = TabletNameGenerator.getNextDataFilenameForMajc(propDels, ctx,
         job.getExtent(), job.getTabletDir(), directoryCreator);
 
@@ -514,6 +517,7 @@ public class CompactionCoordinator
           var result = tabletsMutator.process().get(extent);
 
           if (result.getStatus() == Ample.ConditionalResult.Status.ACCEPTED) {
+            checkTabletDir(extent, ecm.getOutputFile().getPath().getParent());
             return ecm;
           } else {
             return null;
