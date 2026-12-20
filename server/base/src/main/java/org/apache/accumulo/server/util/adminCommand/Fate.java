@@ -138,7 +138,8 @@ public class Fate extends ServerKeywordExecutable<FateOpts> {
     boolean summarize;
 
     @Parameter(names = {"-s", "--state"},
-        description = "<state>... Print transactions in the state(s) {NEW, IN_PROGRESS, FAILED_IN_PROGRESS, FAILED, SUCCESSFUL}")
+        description = "<state>... Print transactions in the state(s) {NEW, IN_PROGRESS, FAILED_IN_PROGRESS, FAILED, SUCCESSFUL}",
+        variableArity = true)
     List<String> states = new ArrayList<>();
 
     @Parameter(names = {"-t", "--type"},

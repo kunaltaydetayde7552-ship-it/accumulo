@@ -408,6 +408,22 @@ public abstract class FateOpsCommandsITBase extends SharedMiniClusterBase
       fateIdsFromResult = getFateIdsFromPrint(result);
       assertTrue(fateIdsFromResult.isEmpty());
 
+      // A bare state option is an explicit request for no state filtering and should behave like
+      // an unfiltered print instead of printing usage.
+      p = getCluster().exec(org.apache.accumulo.server.util.adminCommand.Fate.class, "--print",
+          "-s");
+      assertEquals(0, p.getProcess().waitFor());
+      result = p.readStdOut();
+      assertEquals(Map.of(fateId1.canonical(), "NEW", fateId2.canonical(), "NEW"),
+          getFateIdsFromPrint(result));
+
+      p = getCluster().exec(org.apache.accumulo.server.util.adminCommand.Fate.class, "--print",
+          "--state");
+      assertEquals(0, p.getProcess().waitFor());
+      result = p.readStdOut();
+      assertEquals(Map.of(fateId1.canonical(), "NEW", fateId2.canonical(), "NEW"),
+          getFateIdsFromPrint(result));
+
       /*
        * Test filtering by FateIds
        */
