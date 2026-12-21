@@ -24,10 +24,23 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+import org.apache.accumulo.core.conf.ConfigurationCopy;
+import org.apache.accumulo.core.conf.DefaultConfiguration;
+import org.apache.accumulo.core.conf.Property;
 import org.apache.accumulo.core.metadata.TServerInstance;
 import org.junit.jupiter.api.Test;
 
 public class ManagerTest {
+
+  @Test
+  public void fateCleanerIntervalUsesConfiguration() {
+    var conf = new ConfigurationCopy(DefaultConfiguration.getInstance());
+
+    assertEquals(4 * 60 * 60 * 1000L, Manager.getFateCleanerIntervalMillis(conf));
+
+    conf.set(Property.MANAGER_FATE_CLEANER_INTERVAL, "30m");
+    assertEquals(30 * 60 * 1000L, Manager.getFateCleanerIntervalMillis(conf));
+  }
 
   @Test
   public void cleanByHostTest() {

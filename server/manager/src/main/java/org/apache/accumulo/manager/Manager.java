@@ -1369,19 +1369,24 @@ public class Manager extends AbstractServer
           managerLock.getLockID(), isLockHeld);
       var userStore = new UserFateStore<FateEnv>(getContext(), SystemTables.FATE.tableName(),
           managerLock.getLockID(), isLockHeld);
+      var fateCleanerInterval = getFateCleanerIntervalMillis(getConfiguration());
 
       var metaCleaner = new FateCleaner<>(metaStore, Duration.ofHours(8), this::getSteadyTime);
       ThreadPools.watchCriticalScheduledTask(getContext().getScheduledExecutor()
-          .scheduleWithFixedDelay(metaCleaner::ageOff, 10, 4 * 60, MINUTES));
+          .scheduleWithFixedDelay(metaCleaner::ageOff, 10, fateCleanerInterval, MILLISECONDS));
       var userCleaner = new FateCleaner<>(userStore, Duration.ofHours(8), this::getSteadyTime);
       ThreadPools.watchCriticalScheduledTask(getContext().getScheduledExecutor()
-          .scheduleWithFixedDelay(userCleaner::ageOff, 10, 4 * 60, MINUTES));
+          .scheduleWithFixedDelay(userCleaner::ageOff, 10, fateCleanerInterval, MILLISECONDS));
     } catch (KeeperException | InterruptedException e) {
       if (e instanceof InterruptedException) {
         Thread.currentThread().interrupt();
       }
       throw new IllegalStateException("Exception setting up FaTE cleanup thread", e);
     }
+  }
+
+  static long getFateCleanerIntervalMillis(AccumuloConfiguration configuration) {
+    return configuration.getTimeInMillis(Property.MANAGER_FATE_CLEANER_INTERVAL);
   }
 
   private void blockForTservers() throws InterruptedException {

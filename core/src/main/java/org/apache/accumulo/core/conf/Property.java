@@ -489,6 +489,8 @@ public enum Property {
   MANAGER_FATE_METRICS_MIN_UPDATE_INTERVAL("manager.fate.metrics.min.update.interval", "60s",
       PropertyType.TIMEDURATION, "Limit calls from metric sinks to zookeeper to update interval.",
       "1.9.3"),
+  MANAGER_FATE_CLEANER_INTERVAL("manager.fate.cleaner.interval", "4h", PropertyType.TIMEDURATION,
+      "The interval between attempts to remove completed FATE transactions.", "4.0.0"),
   MANAGER_FATE_USER_CONFIG("manager.fate.user.config", """
       {\
         'general': {'*': 4},\
@@ -1737,6 +1739,7 @@ public enum Property {
       MANAGER_RECOVERY_WAL_EXISTENCE_CACHE_TIME, MANAGER_COMPACTION_SERVICE_PRIORITY_QUEUE_SIZE,
       MANAGER_TABLET_REFRESH_MINTHREADS, MANAGER_TABLET_REFRESH_MAXTHREADS,
       MANAGER_TABLET_MERGEABILITY_INTERVAL, MANAGER_FATE_CONDITIONAL_WRITER_THREADS_MAX,
+      MANAGER_FATE_CLEANER_INTERVAL,
 
       // SSERV options
       SSERV_CACHED_TABLET_METADATA_REFRESH_PERCENT, SSERV_THREADCHECK, SSERV_CLIENTPORT,
